@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>video-shotcraft — turn product screenshots into a launch film shot list and script</title>
+<meta name="description" content="video-shotcraft turns product screenshots into a launch film shot list and script: feed screenshots, get a timed shot list with voice-over, and export timeline JSON for any editor.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://vunokfertoas.github.io/video-shotcraft/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="video-shotcraft">
+<meta property="og:title" content="video-shotcraft — screenshots into a launch film shot list and script">
+<meta property="og:description" content="Feed screenshots, get a timed shot list, a voice-over script per shot and timeline JSON for editors.">
+<meta property="og:url" content="https://vunokfertoas.github.io/video-shotcraft/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="video-shotcraft — product screenshots to launch film">
+<meta name="twitter:description" content="Shot list, timings and voice-over script from your product screenshots.">
+<meta name="theme-color" content="#060606">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"video-shotcraft","applicationCategory":"MultimediaApplication","operatingSystem":"Windows, macOS, Linux","description":"video-shotcraft turns product screenshots into a launch film shot list and script, with timings, voice-over per shot and timeline JSON export.","keywords":"video-shotcraft, launch film, shot list, screenshot to video, video script, timeline JSON, product video","url":"https://vunokfertoas.github.io/video-shotcraft/","softwareVersion":"v1.0.0","license":"https://opensource.org/licenses/MIT","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+</script>
+<style>
+:root{
+  --bg:#060606; --bg2:#0c0b0a; --panel:#11100e; --line:#26231e; --line2:#3a3529;
+  --gold:#e8b04b; --gold2:#ffd58a; --red:#ff3b30; --text:#f4f0e6; --muted:#948b7a;
+  --display:'Bebas Neue',Impact,sans-serif;
+  --sans:'Inter',system-ui,-apple-system,Segoe UI,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.6;}
+a{color:inherit}
+.corner{position:fixed;top:12px;right:14px;z-index:1000;display:flex;gap:7px;align-items:center;flex-wrap:wrap;justify-content:flex-end;max-width:70vw}
+.corner .pill{display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:3px;color:#fff;font-size:11px;font-weight:600;text-decoration:none;letter-spacing:.02em}
+.corner .grp{background:#26A5E4}
+.corner .chn{background:#0ea5e9}
+.corner .icon{width:32px;height:32px;display:grid;place-items:center;border-radius:3px;border:1px solid var(--line2);background:var(--panel);color:var(--gold);cursor:pointer;padding:0;text-decoration:none}
+.corner .icon:hover{border-color:var(--gold);color:#fff}
+.filmstrip{height:22px;background-image:radial-gradient(circle at center, rgba(232,176,75,.55) 2.6px, transparent 3.1px);background-size:26px 22px;background-repeat:repeat-x;border-bottom:1px solid #1a1815;opacity:.75}
+header.top{max-width:1180px;margin:0 auto;padding:14px 22px;display:flex;align-items:center;gap:22px;padding-right:400px}
+@media(max-width:900px){header.top{padding-right:22px;padding-top:62px;flex-wrap:wrap}}
+.brand{display:flex;align-items:center;gap:9px;font-family:var(--display);font-size:22px;letter-spacing:.06em;text-decoration:none}
+.brand .dot{width:10px;height:10px;border-radius:50%;background:var(--red);box-shadow:0 0 14px rgba(255,59,48,.8)}
+.nav{display:flex;gap:20px;margin-left:auto;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.nav a{text-decoration:none}
+.nav a:hover{color:var(--gold)}
+main{max-width:1180px;margin:0 auto;padding:0 22px}
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center;padding:44px 0 54px}
+@media(max-width:940px){.hero{grid-template-columns:1fr}}
+.badge{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);border:1px solid rgba(232,176,75,.4);padding:4px 10px;background:rgba(232,176,75,.05)}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(46px,6.6vw,86px);line-height:.94;letter-spacing:.005em;margin:16px 0 12px;text-transform:uppercase}
+h1 .kw{color:var(--gold);display:inline-block;border-bottom:3px solid var(--red);line-height:.86;text-transform:none;letter-spacing:-.01em}
+.sub{color:var(--muted);font-size:16.5px;max-width:56ch;margin:0 0 12px}
+.fire{font-family:var(--mono);font-size:11.5px;color:var(--gold2);margin:0 0 20px}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:3px;border:1px solid var(--line2);background:var(--panel);color:var(--text);font-weight:600;font-size:13px;letter-spacing:.02em;text-decoration:none;cursor:pointer}
+.btn-p{background:var(--gold);border-color:var(--gold);color:#170e00}
+.btn:hover{border-color:var(--gold);color:var(--gold)}
+.btn-p:hover{background:var(--gold2);color:#170e00}
+.term{border:1px solid var(--line);border-radius:5px;background:#090909;overflow:hidden;max-width:540px}
+.term .bar{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:10.5px;color:var(--muted);letter-spacing:.06em}
+.copy-btn{background:none;border:1px solid var(--line2);border-radius:3px;color:var(--gold);font-family:var(--mono);font-size:10px;padding:2px 8px;cursor:pointer}
+.copy-btn:hover{border-color:var(--gold)}
+.term pre{margin:0;padding:13px 15px;font-family:var(--mono);font-size:12.5px;line-height:1.85;color:#e9e1d0;overflow-x:auto}
+.term .p{color:var(--red)}
+/* hero frame */
+.framewrap{border:1px solid var(--line2);background:#0a0908;padding:12px 12px 10px;box-shadow:0 30px 70px rgba(0,0,0,.65);position:relative}
+.framewrap .tc{position:absolute;top:-11px;left:14px;background:var(--red);color:#fff;font-family:var(--mono);font-size:10px;padding:2px 8px;letter-spacing:.08em}
+.framewrap .tc2{position:absolute;top:-11px;right:14px;background:#1d1a14;border:1px solid var(--line2);color:var(--gold);font-family:var(--mono);font-size:10px;padding:2px 8px;letter-spacing:.08em}
+.screen{aspect-ratio:16/9;background:#0e1116;border:1px solid #1f2630;position:relative;overflow:hidden;display:flex;flex-direction:column}
+.screen .sb{height:22px;background:#121826;border-bottom:1px solid #1f2630;display:flex;align-items:center;gap:5px;padding:0 9px}
+.screen .sb i{width:6px;height:6px;border-radius:50%;background:#2a3446;display:block}
+.screen .sb i:first-child{background:var(--red)}
+.screen .body{flex:1;display:grid;grid-template-columns:86px 1fr;gap:10px;padding:11px}
+.screen .side{background:#121826;border:1px solid #1c2536;border-radius:4px;padding:7px}
+.screen .side span{display:block;height:5px;background:#26324a;border-radius:3px;margin-bottom:6px}
+.screen .side span.on{background:var(--gold)}
+.screen .main2{display:grid;grid-template-rows:auto 1fr;gap:8px}
+.screen .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.screen .kpis i{display:block;height:26px;background:#121826;border:1px solid #1c2536;border-radius:4px}
+.screen .chart{background:#121826;border:1px solid #1c2536;border-radius:4px;display:flex;align-items:flex-end;gap:6px;padding:8px 10px}
+.screen .chart b{flex:1;background:linear-gradient(180deg,var(--gold),#7c5215);border-radius:2px 2px 0 0;display:block}
+.screen .cap{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(0,0,0,.85));padding:16px 12px 8px;font-family:var(--mono);font-size:10.5px;color:#f0e7d2;letter-spacing:.02em}
+.framewrap .fmeta{display:flex;justify-content:space-between;gap:10px;font-family:var(--mono);font-size:10px;color:var(--muted);padding-top:9px;letter-spacing:.04em}
+section{padding:46px 0;border-top:1px solid var(--line)}
+.shead{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--red);margin-bottom:8px}
+h2{font-family:var(--display);font-weight:400;font-size:clamp(32px,4.2vw,52px);line-height:.98;letter-spacing:.01em;margin:0 0 8px;text-transform:uppercase}
+.lead{color:var(--muted);margin:0 0 26px;font-size:15px;max-width:66ch}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.card{border:1px solid var(--line);background:linear-gradient(180deg,var(--panel),#0a0908);padding:18px 17px;position:relative}
+.card::after{content:"";position:absolute;left:0;top:0;width:26px;height:2px;background:var(--gold)}
+.card .k{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--gold);display:block;margin-bottom:9px}
+.card h3{font-family:var(--display);font-weight:400;font-size:22px;letter-spacing:.03em;margin:0 0 5px}
+.card p{margin:0;color:var(--muted);font-size:13.5px}
+/* demo */
+.film{border:1px solid var(--line2);background:#0a0908;padding:16px}
+.film-top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.film-top select{background:var(--panel);border:1px solid var(--line2);border-radius:3px;color:var(--text);font-family:var(--mono);font-size:11.5px;padding:8px 10px;outline:none}
+.film-top select:focus{border-color:var(--gold)}
+.gen{background:var(--red);color:#fff;border:1px solid var(--red);border-radius:3px;font-family:var(--mono);font-size:11.5px;font-weight:600;letter-spacing:.04em;padding:9px 16px;cursor:pointer}
+.gen:hover{background:#ff5a50}
+.gen:disabled{opacity:.5}
+.film-top .tcbox{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--muted)}
+.film-top .tcbox b{color:var(--gold)}
+.storyboard{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;padding:16px 0 6px}
+@media(max-width:900px){.storyboard{grid-template-columns:repeat(2,1fr)}}
+.shotcard{background:#0c0b0a;border:1px solid var(--line);padding:7px;cursor:pointer;position:relative;transition:.18s}
+.shotcard:hover{border-color:var(--line2)}
+.shotcard.sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.shotcard .no{position:absolute;top:-8px;left:8px;background:#0a0908;border:1px solid var(--line2);font-family:var(--mono);font-size:9px;color:var(--gold);padding:1px 6px}
+.mini{aspect-ratio:16/9;background:#0e1116;border:1px solid #1f2630;overflow:hidden;position:relative}
+.mini .mh{height:14px;background:#141b28;display:flex;align-items:center;padding:0 5px;gap:2px}
+.mini .mh i{width:4px;height:4px;border-radius:50%;background:#2c374c;display:block}
+.mini .mb{position:absolute;left:0;right:0;top:14px;bottom:0;padding:7px;display:flex;flex-direction:column;gap:6px}
+.mini .k3{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.mini .k3 i{height:14px;background:#141b28;border:1px solid #1e2838;border-radius:2px;display:block}
+.mini .bars{flex:1;display:flex;gap:4px;align-items:flex-end}
+.mini .bars b{flex:1;background:linear-gradient(180deg,var(--gold),#6b4510);display:block;border-radius:1px 1px 0 0}
+.mini .rows{flex:1;display:flex;flex-direction:column;gap:5px}
+.mini .rows i{display:block;height:9px;background:#141b28;border:1px solid #1e2838;border-radius:2px}
+.mini .rows i:nth-child(2){width:86%}
+.mini .rows i:nth-child(3){width:68%}
+.mini .phone{width:34%;height:86%;margin:0 auto;background:#141b28;border:1px solid #2c374c;border-radius:6px}
+.mini .phoneparts{position:absolute;left:0;right:0;top:14px;bottom:0;display:flex;align-items:center}
+.mini .phone i{display:block;margin:4px;height:5px;background:#26324a;border-radius:2px}
+.mini .code{font-family:var(--mono);font-size:6px;line-height:1.7;color:#8fa7c9;white-space:pre;overflow:hidden}
+.mini .code em{color:var(--gold);font-style:normal}
+.mini .endcard{position:absolute;inset:14px 0 0 0;display:grid;place-items:center;font-family:var(--display);font-size:14px;letter-spacing:.12em;color:var(--gold);text-transform:uppercase}
+.shotcard .sc-cap{font-family:var(--mono);font-size:9.5px;color:var(--muted);padding-top:6px;display:flex;justify-content:space-between;gap:6px}
+.shotcard .sc-cap b{color:var(--text);font-weight:500}
+.timeline{display:flex;gap:2px;margin:14px 0 16px;background:#0d0c0b;border:1px solid var(--line);padding:4px}
+.tlseg{border:0;background:#1b1813;color:var(--muted);font-family:var(--mono);font-size:9.5px;padding:7px 4px;cursor:pointer;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:center}
+.tlseg.sel{background:var(--gold);color:#170e00}
+.tlseg:hover{border:0;color:var(--gold)}
+.tlseg.sel:hover{color:#170e00}
+.shots{border-top:1px solid var(--line)}
+.shotrow{display:grid;grid-template-columns:44px 78px 1fr;gap:12px;padding:11px 8px;border-bottom:1px solid var(--line);cursor:pointer;align-items:start}
+.shotrow:hover{background:#0d0c0b}
+.shotrow.sel{background:#12100c;box-shadow:inset 2px 0 0 var(--gold)}
+.shotrow .sn{font-family:var(--mono);font-size:10.5px;color:var(--gold);padding-top:2px}
+.shotrow .stc{font-family:var(--mono);font-size:10.5px;color:var(--muted);padding-top:2px}
+.shotrow .stitle{font-family:var(--display);font-size:20px;letter-spacing:.04em;line-height:1;margin-bottom:4px}
+.shotrow .svo{font-size:13px;color:var(--muted);margin:0}
+.shots-empty{font-family:var(--mono);font-size:11.5px;color:var(--muted);padding:22px 8px}
+.shotfoot{display:flex;justify-content:space-between;gap:10px;align-items:center;padding-top:12px;flex-wrap:wrap}
+.shotfoot .note{font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+.mini-btn{font-family:var(--mono);font-size:10.5px;border:1px solid var(--line2);background:var(--panel);color:var(--text);padding:6px 11px;border-radius:3px;cursor:pointer}
+.mini-btn:hover{border-color:var(--gold);color:var(--gold)}
+/* faq */
+details{border:1px solid var(--line);background:var(--panel);padding:13px 16px;margin-bottom:8px}
+details summary{cursor:pointer;font-weight:600;font-size:14.5px}
+details summary::marker{color:var(--red)}
+details p{color:var(--muted);font-size:13.5px;margin:9px 0 0}
+#community{margin:46px 0 0;border:1px solid var(--line2);background:linear-gradient(120deg,rgba(232,176,75,.09),rgba(255,59,48,.06) 55%,#0a0908);padding:34px 24px;text-align:center}
+#community .links{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+footer{text-align:center;padding:26px 0 46px;color:var(--muted);font-family:var(--mono);font-size:10.5px;letter-spacing:.04em}
+footer a{color:var(--gold)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#17140f;border:1px solid var(--gold);color:#ffe9c2;padding:8px 15px;border-radius:3px;font-family:var(--mono);font-size:12px;opacity:0;transition:.25s;pointer-events:none;z-index:99999}
+.toast.show{opacity:1}
+@media(max-width:700px){
+  .corner{left:10px;right:10px;max-width:none;gap:6px;justify-content:flex-end}
+  .corner .pill{height:28px;padding:0 9px;font-size:10.5px}
+  .corner .icon{width:30px;height:30px}
+  .hero{grid-template-columns:minmax(0,1fr)}
+  .hero>*{min-width:0}
+  .term{max-width:100%}
+  .nav{flex-wrap:wrap;gap:8px 14px;font-size:10.5px}
+  .storyboard{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .shotrow{grid-template-columns:30px 56px minmax(0,1fr);gap:8px}
+  .film-top .tcbox{margin-left:0}
+}
+</style>
+</head>
+<body>
+<div class="corner">
+  <a class="pill grp" href="https://t.me/DHSpojia" target="_blank" rel="noopener noreferrer">Group DHSpojia</a>
+  <a class="pill chn" href="https://t.me/YYshentou" target="_blank" rel="noopener noreferrer">Channel YYshentou</a>
+  <a class="icon" href="https://t.me/yyexe" target="_blank" rel="noopener" aria-label="Telegram @yyexe" title="Telegram @yyexe"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg></a>
+  <button type="button" class="icon" data-copy="yyexee" title="Discord: yyexee (click to copy)" aria-label="Discord: yyexee (click to copy)"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.44.87-.6 1.25a18.3 18.3 0 0 0-5.5 0c-.16-.39-.4-.87-.61-1.25a.08.08 0 0 0-.08-.04 19.74 19.74 0 0 0-4.88 1.52.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .09-.03c.46-.63.87-1.3 1.22-2a.08.08 0 0 0-.04-.11 13.1 13.1 0 0 1-1.87-.9.08.08 0 0 1-.01-.13l.37-.29a.07.07 0 0 1 .08-.01 14.2 14.2 0 0 0 12.06 0 .07.07 0 0 1 .08.01l.37.29c.05.04.05.11-.01.13-.6.35-1.22.65-1.87.9a.08.08 0 0 0-.04.11c.36.7.77 1.37 1.22 2a.08.08 0 0 0 .09.03 19.84 19.84 0 0 0 6-3.03.08.08 0 0 0 .03-.06c.5-5.18-.84-9.67-3.56-13.66a.06.06 0 0 0-.03-.03zM8.02 15.33c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.96 2.42-2.16 2.42zm7.97 0c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.95 2.42-2.16 2.42z"/></svg></button>
+</div>
+
+<div class="filmstrip" aria-hidden="true"></div>
+<header class="top">
+  <a class="brand" href="#top"><span class="dot"></span>video-shotcraft</a>
+  <nav class="nav"><a href="#what">What it does</a><a href="#demo">Storyboard demo</a><a href="#faq">FAQ</a><a href="#community">Community</a></nav>
+</header>
+
+<main id="top">
+  <section class="hero" style="border-top:0">
+    <div>
+      <span class="badge">screenshots → launch film</span>
+      <h1><span class="kw">video-shotcraft</span> turns product screenshots into a launch film</h1>
+      <p class="sub">video-shotcraft turns product screenshots into a launch film shot list and script: feed screenshots, get a timed shot list with a voice-over line per shot, and export timeline JSON for any editor.</p>
+      <p class="fire">🔥 The strongest video-shotcraft — self-tested · always-latest releases + free beta channel</p>
+      <div class="cta">
+        <a class="btn btn-p" href="#demo">Generate a film plan</a>
+        <a class="btn" href="https://github.com/vunokfertoas/video-shotcraft" target="_blank" rel="noopener">Source on GitHub</a>
+      </div>
+      <div class="term">
+        <div class="bar"><span>bash — quick start</span><button class="copy-btn" data-copy="git clone https://github.com/vunokfertoas/video-shotcraft&#10;cd video-shotcraft&#10;python -m video_shotcraft plan ./shots/">Copy</button></div>
+<pre><span class="p">$</span> git clone https://github.com/vunokfertoas/video-shotcraft
+<span class="p">$</span> cd video-shotcraft
+<span class="p">$</span> python -m video_shotcraft plan ./shots/</pre>
+      </div>
+    </div>
+    <div class="framewrap" aria-hidden="true">
+      <span class="tc">SHOT 03 · 00:11</span><span class="tc2">16:9 · 24 FPS</span>
+      <div class="screen">
+        <div class="sb"><i></i><i></i><i></i></div>
+        <div class="body">
+          <div class="side"><span class="on"></span><span></span><span></span><span></span><span></span></div>
+          <div class="main2">
+            <div class="kpis"><i></i><i></i><i></i></div>
+            <div class="chart"><b style="height:34%"></b><b style="height:52%"></b><b style="height:44%"></b><b style="height:71%"></b><b style="height:60%"></b><b style="height:88%"></b><b style="height:66%"></b></div>
+          </div>
+        </div>
+        <div class="cap">VO: click any number and the exact rows behind it appear</div>
+      </div>
+      <div class="fmeta"><span>SHOT LIST · 5 SHOTS · 30s</span><span>timeline.json · ready</span></div>
+    </div>
+  </section>
+
+  <section id="what">
+    <div class="shead">Reel 01 — What it does</div>
+    <h2>What it does</h2>
+    <p class="lead">From a folder of screenshots to a filmable plan in one command. The output is a shot list an editor can cut against.</p>
+    <div class="cards">
+      <div class="card"><span class="k">SHOT LIST</span><h3>Timed shots</h3><p>Feed screenshots and get a shot list with timings — each frame gets a duration and a timecode.</p></div>
+      <div class="card"><span class="k">SCRIPT</span><h3>Voice-over per shot</h3><p>Generates a voice-over line for every shot, matched to its length so the read fits the cut.</p></div>
+      <div class="card"><span class="k">EXPORT</span><h3>Timeline JSON</h3><p>Exports timeline JSON for editors: clip order, in and out points, captions and script text.</p></div>
+      <div class="card"><span class="k">TOOLS</span><h3>Any video tool</h3><p>Works with any video tool — the plan is plain text and JSON, so it drops into your existing pipeline.</p></div>
+    </div>
+  </section>
+
+  <section id="demo">
+    <div class="shead">Reel 02 — Interactive storyboard</div>
+    <h2>Generate a shot list</h2>
+    <p class="lead">Choose a product archetype and press Generate film plan. You get storyboard frames, a proportional timeline and a shot list with timecodes and voice-over. Click any frame, segment or row to select that shot.</p>
+    <div class="film">
+      <div class="film-top">
+        <select id="archetype" aria-label="Product archetype">
+          <option value="saas">SaaS dashboard</option>
+          <option value="mobile">Mobile app</option>
+          <option value="devtool">Developer tool</option>
+        </select>
+        <button class="gen" id="genBtn" type="button">Generate film plan</button>
+        <span class="tcbox">runtime <b id="runtime">—</b> · shots <b id="shotCount">0</b></span>
+      </div>
+      <div class="storyboard" id="storyboard"></div>
+      <div class="timeline" id="timeline" aria-label="Timeline"></div>
+      <div class="shots" id="shots"><div class="shots-empty">No film plan yet. Choose an archetype and press Generate film plan.</div></div>
+      <div class="shotfoot">
+        <span class="note" id="note">Timeline segments scale to shot duration.</span>
+        <button class="mini-btn" id="copyPlan" type="button">Copy shot list + script</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="shead">Reel 03 — FAQ</div>
+    <h2>FAQ</h2>
+    <details open><summary>What is video-shotcraft?</summary><p>video-shotcraft turns product screenshots into a launch film shot list and script. You feed it a folder of screenshots and it produces timed shots, a voice-over line per shot and a timeline JSON file for your editor.</p></details>
+    <details><summary>What do I give it?</summary><p>A folder of product screenshots, for example ./shots/. The tool derives shot order, suggested durations and a script line for each image.</p></details>
+    <details><summary>What is in the timeline JSON?</summary><p>Clip order, in and out points, per-shot captions and the voice-over text. It is designed to be imported by any editor or mapped to your own render script.</p></details>
+    <details><summary>Do I need a specific video editor?</summary><p>No. video-shotcraft works with any video tool because the output is plain text and JSON, not a project file tied to one application.</p></details>
+    <details><summary>Is there a free beta?</summary><p>Yes — the always-latest release and the free beta channel are shared through the Telegram links below.</p></details>
+  </section>
+
+  <section id="community" style="border-top:0;padding:0;margin-top:46px">
+    <h2>Community</h2>
+    <p class="lead" style="margin:0 auto;max-width:60ch">Share a launch film made with it, request a new archetype, or grab the latest release and the free beta build.</p>
+    <div class="links">
+      <a class="btn btn-p" href="https://t.me/DHSpojia" target="_blank" rel="noopener noreferrer">Group DHSpojia</a>
+      <a class="btn" href="https://t.me/YYshentou" target="_blank" rel="noopener noreferrer">Channel YYshentou</a>
+      <a class="btn" href="https://t.me/yyexe" target="_blank" rel="noopener">Telegram @yyexe</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <a href="https://vunokfertoas.github.io/video-shotcraft/">vunokfertoas.github.io/video-shotcraft</a> · MIT · Educational use only.
+</footer>
+<div class="toast" id="toast">Copied</div>
+
+<script>
+(function(){
+  var toast=document.getElementById('toast');
+  function say(t){toast.textContent=t;toast.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(function(){toast.classList.remove('show');},1600);}
+  function copy(v,label){
+    function fb(){var ta=document.createElement('textarea');ta.value=v;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(e){}document.body.removeChild(ta);say(label||'Copied');}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(v).then(function(){say(label||'Copied');},fb);}else{fb();}
+  }
+  document.querySelectorAll('[data-copy]').forEach(function(el){
+    el.addEventListener('click',function(){
+      copy(el.getAttribute('data-copy'),el.classList.contains('discord')?'Discord copied: yyexee':'Copied');
+    });
+  });
+
+  var FILMS={
+    saas:{title:'SaaS dashboard launch',shots:[
+      {title:'Cold open',dur:4,view:'kpi',cap:'One screen, every number.',vo:'Every team says the same thing: our data is everywhere.'},
+      {title:'The dashboard',dur:7,view:'bars',cap:'Open the dashboard.',vo:'This is the view your team opens first — one screen, every number that matters.'},
+      {title:'Row-level detail',dur:8,view:'rows',cap:'Click any number.',vo:'Click any number and the exact rows behind it appear, ready to act on.'},
+      {title:'Sharing',dur:6,view:'cards',cap:'Share in one click.',vo:'Share the view, or export it before the meeting starts.'},
+      {title:'End card',dur:5,view:'end',cap:'See it live.',vo:'Trackly — see it live at trackly.example.'}
+    ]},
+    mobile:{title:'Mobile app launch',shots:[
+      {title:'Pocket open',dur:4,view:'phone',cap:'Open on the go.',vo:'The whole product fits in one hand.'},
+      {title:'Scan and log',dur:7,view:'phone',cap:'Scan, log, done.',vo:'Point the camera, scan a receipt, and the entry writes itself.'},
+      {title:'Insights',dur:7,view:'bars',cap:'See the month at a glance.',vo:'The month in one chart, with the two numbers that actually moved.'},
+      {title:'Share',dur:6,view:'cards',cap:'Send it anywhere.',vo:'Send a report to your accountant before you leave the café.'},
+      {title:'End card',dur:5,view:'end',cap:'Try it today.',vo:'Ledgerly — try it free at ledgerly.example.'}
+    ]},
+    devtool:{title:'Developer tool launch',shots:[
+      {title:'The problem',dur:4,view:'code',cap:'Another failing pipeline.',vo:'The pipeline fails at 2 a.m. and the log tells you nothing.'},
+      {title:'Run the tool',dur:7,view:'code',cap:'One command.',vo:'One command reproduces the failure locally, with the exact environment.'},
+      {title:'Trace it',dur:8,view:'rows',cap:'Follow the trace.',vo:'The trace shows the call, the query and the line that changed.'},
+      {title:'Fix and verify',dur:6,view:'bars',cap:'Fix, verify, ship.',vo:'Apply the fix, re-run the pipeline, and watch the numbers settle.'},
+      {title:'End card',dur:5,view:'end',cap:'Install it now.',vo:'Tracebox — install it at tracebox.example.'}
+    ]}
+  };
+  var state={film:null,sel:0};
+  var sb=document.getElementById('storyboard'),tl=document.getElementById('timeline'),shotsEl=document.getElementById('shots'),
+      runtime=document.getElementById('runtime'),shotCount=document.getElementById('shotCount'),note=document.getElementById('note');
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  function tc(sec){var m=Math.floor(sec/60),s=sec%60;return (m<10?'0':'')+m+':'+(s<10?'0':'')+s;}
+  function miniHTML(view){
+    if(view==='bars'){return '<div class="mini"><div class="mh"><i></i><i></i><i></i></div><div class="mb"><div class="bars"><b style="height:32%"></b><b style="height:58%"></b><b style="height:44%"></b><b style="height:76%"></b><b style="height:64%"></b></div></div></div>';}
+    if(view==='rows'){return '<div class="mini"><div class="mh"><i></i><i></i><i></i></div><div class="mb"><div class="rows"><i></i><i></i><i></i></div></div></div>';}
+    if(view==='cards'){return '<div class="mini"><div class="mh"><i></i><i></i><i></i></div><div class="mb"><div class="k3"><i></i><i></i><i></i></div><div class="rows"><i></i><i></i></div></div></div>';}
+    if(view==='phone'){return '<div class="mini"><div class="mh"><i></i><i></i><i></i></div><div class="phoneparts"><div class="phone"><i></i><i></i><i></i><i></i><i></i></div></div></div>';}
+    if(view==='code'){return '<div class="mini"><div class="mh"><i></i><i></i><i></i></div><div class="mb"><div class="code">$ run --trace\n<em>×</em> query failed at db.ts:41\n<em>✓</em> replay ready in 2.1s</div></div></div>';}
+    if(view==='end'){return '<div class="mini"><div class="mh"><i></i><i></i><i></i></div><div class="endcard">See it live</div></div>';}
+    return '<div class="mini"><div class="mh"><i></i><i></i><i></i></div><div class="mb"><div class="k3"><i></i><i></i><i></i></div></div></div>';
+  }
+  function starts(){var t=0;return state.film.shots.map(function(s){var o=t;t+=s.dur;return o;});}
+  function render(){
+    var f=state.film;
+    if(!f){return;}
+    var st=starts(),total=st[st.length-1]+f.shots[f.shots.length-1].dur;
+    runtime.textContent=tc(total);
+    shotCount.textContent=f.shots.length;
+    sb.innerHTML='';
+    f.shots.forEach(function(s,i){
+      var d=document.createElement('div');
+      d.className='shotcard'+(state.sel===i?' sel':'');
+      d.innerHTML='<span class="no">SHOT '+(i+1<10?'0':'')+(i+1)+'</span>'+miniHTML(s.view)+'<div class="sc-cap"><b>'+esc(s.title)+'</b><span>'+tc(st[i])+' · '+s.dur+'s</span></div>';
+      d.addEventListener('click',function(){state.sel=i;render();});
+      sb.appendChild(d);
+    });
+    tl.innerHTML='';
+    f.shots.forEach(function(s,i){
+      var b=document.createElement('button');
+      b.type='button';
+      b.className='tlseg'+(state.sel===i?' sel':'');
+      b.style.flex=s.dur+' 1 0';
+      b.textContent=s.dur+'s '+s.title;
+      b.title=tc(st[i])+' · '+s.title;
+      b.addEventListener('click',function(){state.sel=i;render();});
+      tl.appendChild(b);
+    });
+    shotsEl.innerHTML='';
+    f.shots.forEach(function(s,i){
+      var row=document.createElement('div');
+      row.className='shotrow'+(state.sel===i?' sel':'');
+      row.innerHTML='<span class="sn">#'+(i+1<10?'0':'')+(i+1)+'</span><span class="stc">'+tc(st[i])+'</span><div><div class="stitle">'+esc(s.title)+'</div><p class="svo">'+esc(s.vo)+'</p></div>';
+      row.addEventListener('click',function(){state.sel=i;render();});
+      shotsEl.appendChild(row);
+    });
+    note.textContent='Selected shot '+(state.sel+1)+' of '+f.shots.length+' · '+tc(st[state.sel])+' to '+tc(st[state.sel]+f.shots[state.sel].dur);
+  }
+  function planText(){
+    var f=state.film;if(!f){return '';}
+    var st=starts();var total=st[st.length-1]+f.shots[f.shots.length-1].dur;
+    var out=[f.title+' — shot list ('+f.shots.length+' shots, '+tc(total)+')',''];
+    f.shots.forEach(function(s,i){
+      out.push('#'+(i+1)+'  '+tc(st[i])+'–'+tc(st[i]+s.dur)+'  '+s.title);
+      out.push('    VO: '+s.vo);
+      out.push('');
+    });
+    return out.join('\n');
+  }
+  document.getElementById('genBtn').addEventListener('click',function(){
+    var key=document.getElementById('archetype').value;
+    state.film=JSON.parse(JSON.stringify(FILMS[key]));
+    state.sel=0;
+    render();
+    say('Film plan generated: '+state.film.title);
+  });
+  document.getElementById('copyPlan').addEventListener('click',function(){
+    if(!state.film){say('Generate a film plan first');return;}
+    copy(planText(),'Shot list copied');
+  });
+  document.getElementById('archetype').addEventListener('change',function(){
+    var key=document.getElementById('archetype').value;
+    state.film=JSON.parse(JSON.stringify(FILMS[key]));
+    state.sel=0;
+    render();
+  });
+  state.film=JSON.parse(JSON.stringify(FILMS.saas));
+  render();
+})();
+</script>
+</body>
+</html>
