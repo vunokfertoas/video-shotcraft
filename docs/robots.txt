@@ -1,0 +1,5 @@
+# Canonical: https://vunokfertoas.github.io/video-shotcraft/
+User-agent: *
+Allow: /
+
+Sitemap: https://vunokfertoas.github.io/video-shotcraft/sitemap.xml
